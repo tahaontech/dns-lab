@@ -1,0 +1,28 @@
+CREATE TABLE domains (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    master VARCHAR(128) DEFAULT NULL,
+    last_check INT DEFAULT NULL,
+    type VARCHAR(8) NOT NULL,
+    notified_serial BIGINT DEFAULT NULL,
+    account VARCHAR(40) DEFAULT NULL
+);
+
+CREATE UNIQUE INDEX name_index ON domains(name);
+
+CREATE TABLE records (
+    id BIGSERIAL PRIMARY KEY,
+    domain_id INT DEFAULT NULL,
+    name VARCHAR(255) DEFAULT NULL,
+    type VARCHAR(10) DEFAULT NULL,
+    content VARCHAR(65535) DEFAULT NULL,
+    ttl INT DEFAULT NULL,
+    prio INT DEFAULT NULL,
+    disabled BOOL DEFAULT FALSE,
+    ordername VARCHAR(255),
+    auth BOOL DEFAULT TRUE
+);
+
+CREATE INDEX rec_name_index ON records(name);
+CREATE INDEX nametype_index ON records(name,type);
+CREATE INDEX domain_id ON records(domain_id);

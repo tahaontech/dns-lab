@@ -1,0 +1,35 @@
+services:
+  pdns-postgres:
+    image: postgres:16
+    container_name: pdns-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pdns
+      POSTGRES_USER: pdns
+      POSTGRES_PASSWORD: pdns123
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  pdns:
+    image: pschiffe/pdns-mysql-postgresql:latest
+    container_name: pdns
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "8081:8081"
+    volumes:
+      - ./pdns/pdns.conf:/etc/powerdns/pdns.conf
+    environment:
+      PDNS_gpgsql_host: postgres
+      PDNS_gpgsql_dbname: pdns
+      PDNS_gpgsql_user: pdns
+      PDNS_gpgsql_password: pdns123
+
+volumes:
+  postgres_data:
